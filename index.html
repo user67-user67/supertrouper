@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Birthday Edit - Restored</title>
+<style>
+body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    transition: background 2s ease-in-out, color 2s ease-in-out;
+    overflow: hidden;
+}
+body.pink-theme { background: #FFDDE1; color: #333; }
+
+#startBtn {
+    padding: 12px 25px;
+    font-size: 18px;
+    background: #fff;
+    color: #000;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 25px;
+    border: none;
+    transition: background 0.3s;
+    z-index: 100000 !important;
+    position: relative;
+}
+#startBtn:hover{background:#eee}
+
+#lyrics-container { opacity: 0; transition: opacity 1s; margin-bottom: 20px; }
+#lyrics { font-size: 24px; height: 30px; font-weight: bold; }
+
+#photo {
+    width: 260px;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-top: 10px;
+    opacity: 0;
+    transition: opacity 1s ease-in, box-shadow 1s ease-out, transform 1s ease-out;
+}
+.glow { box-shadow: 0 0 40px rgba(255,255,120,1), 0 0 90px rgba(255,255,120,0.8); transform: scale(1.1); }
+
+#letter-content {
+    position: absolute;
+    width: 80%;
+    max-width: 600px;
+    padding: 30px;
+    background: #fff;
+    color: #333;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 1.5s ease-in, transform 1.5s ease-out;
+    font-size: 1.1em;
+    line-height: 1.6;
+    text-align: left;
+    z-index: 90;
+}
+#letter-content.show { opacity: 1; transform: scale(1); }
+
+#happy-birthday-header { font-size: 2.2em; font-weight: bold; margin-bottom: 20px; color: #E91E63; text-align: center; }
+#random-words { white-space: pre-wrap; min-height: 150px; }
+
+#confetti-container { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; overflow:hidden;}
+.confetti { position:absolute; width:10px; height:10px; opacity:0;}
+@keyframes confetti-fall {0%{transform:translateY(-100vh) rotateZ(0deg);opacity:1}100%{transform:translateY(100vh) rotateZ(1080deg);opacity:0.5}}
+
+/* Light-blue slideshow after letter */
+#blue-theme {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg,#E6F7FF 0%, #D6EDFF 60%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 9990;
+}
+#blue-slideshow {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+.blue-slide {
+    display: none;
+    max-width: 92vw;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 18px 45px rgba(0,30,60,0.18);
+}
+.blue-slide.show { display: block; }
+#blue-caption { color:#003049; font-size:1.1rem; margin-bottom:10px; }
+#blue-final { font-size:1.9rem; color:#012033; margin-top:8px; opacity:0; transition:opacity 1s; }
+
+@media(max-width:720px){
+    .blue-slide{max-width:98vw;max-height:70vh}
+}
+</style>
+</head>
+<body>
+
+<button id="startBtn">permission to Start ?</button>
+
+<div id="lyrics-container"><div id="lyrics"></div></div>
+
+<img id="photo" src="10.jpeg" alt="Photo" />
+
+<audio id="audio" src="song.mp3" preload="auto"></audio>
+
+<div id="letter-content">
+    <div id="header">YOU MEAN THE WORLD TO ME!</div>
+    <div id="random-words"></div>
+</div>
+
+<div id="confetti-container"></div>
+
+<div id="blue-theme">
+    <div id="blue-slideshow">
+        <img class="blue-slide" id="b1" src="1.jpeg">
+        <img class="blue-slide" id="b2" src="2.jpeg">
+        <img class="blue-slide" id="b3" src="3.jpeg">
+        <img class="blue-slide" id="b4" src="4.jpeg">
+        <img class="blue-slide" id="b5" src="5.jpeg">
+        <img class="blue-slide" id="b6" src="6.jpeg">
+        <img class="blue-slide" id="b7" src="7.jpeg">
+        <img class="blue-slide" id="b8" src="8.jpeg">
+        <img class="blue-slide" id="b9" src="9.jpeg">
+        <img class="blue-slide" id="b10" src="10.jpeg">
+    </div>
+    <div id="blue-caption"></div>
+    <div id="blue-final">for my beautiful kishmish 🎀</div>
+</div>
+
+<script>
+const LYRIC_TIMINGS = [
+    {time:1,text:"Super trouper beams are gonna blind me"},
+    {time:4.8,text:"But I won't feel blue"},
+    {time:8,text:"Like I always do"},
+    {time:12.8,text:"'Cause somewhere in the crowd there's you"}
+];
+
+const PHOTO_TIME = 14;
+const REVEAL_TIME = 15;
+const TRANSITION_TIME = 25;
+
+const audio = document.getElementById("audio");
+const startBtn = document.getElementById("startBtn");
+const lyricsContainer = document.getElementById("lyrics-container");
+const lyrics = document.getElementById("lyrics");
+const photo = document.getElementById("photo");
+const letterContent = document.getElementById("letter-content");
+const randomWordsDiv = document.getElementById("random-words");
+const confettiContainer = document.getElementById("confetti-container");
+
+const blueTheme = document.getElementById("blue-theme");
+const bSlides = ["b1","b2","b3","b4","b5","b6","b7","b8","b9","b10"].map(id=>document.getElementById(id));
+const blueCaption = document.getElementById("blue-caption");
+const blueFinal = document.getElementById("blue-final");
+
+let currentLyricIndex = 0;
+let photoShown = false;
+let glowActivated = false;
+let interfaceTransformed = false;
+let typingStarted = false;
+let typingFinished = false;
+let confettiStarted = false;
+
+const RANDOM_WORDS_ARRAY = [
+"Kishmish","i","dont","even","know","where","to","start,","im","seriously","very","obessed","with","you","baby.",
+"Theres","so","many","things","i","want","to","say.",
+"I'm","not","trying","to","prove","that","i","do","a","lot","for","you,","NO.","this","is","just","me","being","very","grateful","to","have","you.",
+"I","love","you,","I'll","always","love","you.","Dont","ever","get","sad","baby.","im","always","here","for","you.",
+"I","love","you","waffle","and","i","hope","i","can","do","much","more","than","all","this.",
+"Kittu","ill","seriously","do","anything","for","you","and","remember","its","always","gonna","be","bare","minimum.",
+"Ill","never","say","you","are","asking","for","much,","it'll","always","be","less.",
+"the","love","my","heart","and","soul","contains","for","you..its","way","too","much","to","fit","in","this","entire","universe.",
+"I","love","you","cherry.","Please","stay","with","me.",
+"I'll","always","treat","you","right.","I","love","you","very","deeply","baby.","Very","very","deeply.","❤️"
+];
+
+let wordIndex=0,charIndex=0,currentTypedText="";
+
+const CONFETTI_COLORS=['#E91E63','#FFC107','#4CAF50','#2196F3','#FFDDE1','#FFFFFF'];
+
+function startConfetti(){
+    if(confettiStarted) return;
+    confettiStarted=true;
+    for(let i=0;i<50;i++){
+        const c=document.createElement('div');
+        c.classList.add('confetti');
+        c.style.left=`${Math.random()*100}vw`;
+        c.style.backgroundColor=CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
+        const duration=Math.random()*2+3;
+        const delay=Math.random()*2;
+        c.style.animation=`confetti-fall ${duration}s linear ${delay}s`;
+        confettiContainer.appendChild(c);
+    }
+}
+
+function typeWords(){
+    if(wordIndex<RANDOM_WORDS_ARRAY.length){
+        let w=RANDOM_WORDS_ARRAY[wordIndex];
+        if(charIndex<w.length){
+            currentTypedText+=w.charAt(charIndex);
+            randomWordsDiv.textContent=currentTypedText;
+            charIndex++;
+            setTimeout(typeWords,50);
+        }else{
+            currentTypedText+=" ";
+            randomWordsDiv.textContent=currentTypedText;
+            wordIndex++;
+            charIndex=0;
+            setTimeout(typeWords,175);
+        }
+    }else{
+        typingFinished=true;
+        startConfetti();
+        setTimeout(startBlueSlideshow,7000); // wait 7s then start blue slideshow
+    }
+}
+
+function startBlueSlideshow(){
+    blueTheme.style.display="flex";
+    let captions=["aaaaaaa","my fav person","look at you babyyyy","my fav pose fr","meri kittu 😋","meri biwi","mine mine mine","really grateful to have you","kisi aur ka banda nahi kar payega ye","mwuahh sending hugs"];
+    let idx=0;
+    function showSlide(){
+        bSlides.forEach(s=>s.classList.remove("show"));
+        if(idx < bSlides.length) {
+            bSlides[idx].classList.add("show");
+            blueCaption.textContent=captions[idx]||"";
+            idx++;
+            if(idx < bSlides.length) setTimeout(showSlide, 3000);
+            else setTimeout(()=>{blueFinal.style.opacity=1}, 2000);
+        }
+    }
+    showSlide();
+}
+
+startBtn.addEventListener("click",()=>{
+    audio.play().then(()=>{startBtn.style.display="none"; lyricsContainer.style.opacity="1"})
+    .catch(()=>{startBtn.style.display="none"; lyricsContainer.style.opacity="1";});
+});
+
+audio.addEventListener("timeupdate",()=>{
+    const t=audio.currentTime;
+    if(currentLyricIndex<LYRIC_TIMINGS.length){
+        let next=LYRIC_TIMINGS[currentLyricIndex];
+        if(t>=next.time){lyrics.textContent=next.text; currentLyricIndex++;}
+    }
+    if(t>=PHOTO_TIME && !photoShown){photo.style.opacity="1"; photoShown=true;}
+    if(t>=REVEAL_TIME && !glowActivated){photo.classList.add("glow"); glowActivated=true;}
+    if(t>=TRANSITION_TIME && !interfaceTransformed){
+        lyricsContainer.style.opacity="0";
+        photo.style.opacity="0";
+        photo.classList.remove("glow");
+        document.body.classList.add("pink-theme");
+        letterContent.classList.add("show");
+        interfaceTransformed=true;
+        setTimeout(()=>{if(!typingStarted){typingStarted=true; typeWords();}},1000);
+    }
+});
+</script>
+
+</body>
+</html>
